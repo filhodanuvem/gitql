@@ -176,9 +176,23 @@ func (n *NodeIn) Operator() uint8 {
 	return lexical.T_IN
 }
 
+// isFullHash reports whether s looks like a full 40 character hex object id,
+// the only kind of value that can be matched by an abbreviated prefix.
+func isFullHash(s string) bool {
+	if len(s) != 40 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return false
+		}
+	}
+	return true
+}
+
 // EQUAL
 func (n *NodeEqual) Assertion(lvalue string, rvalue string) bool {
-	if len(lvalue) == 40 {
+	if isFullHash(lvalue) && len(rvalue) <= len(lvalue) {
 		return lvalue[0:len(rvalue)] == rvalue
 	}
 	return lvalue == rvalue
@@ -206,7 +220,7 @@ func (n *NodeEqual) LeftValue() NodeExpr {
 
 // NOT EQUAL
 func (n *NodeNotEqual) Assertion(lvalue string, rvalue string) bool {
-	if len(lvalue) == 40 {
+	if isFullHash(lvalue) && len(rvalue) <= len(lvalue) {
 		return lvalue[0:len(rvalue)] != rvalue
 	}
 	return lvalue != rvalue
